@@ -1,0 +1,215 @@
+<app-header [isAppPage]="true"></app-header>
+<main class="max-w-2xl mx-auto px-4 py-8">
+  <div class="flex justify-start mb-4">
+    <a routerLink="/app/dashboard" class="inline-flex items-center gap-2 rounded-full border border-pink-200 bg-white/85 px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-pink-300 hover:bg-pink-50 hover:text-pink-700 dark:border-slate-700 dark:bg-slate-900/75 dark:text-slate-100 dark:hover:bg-slate-800 dark:hover:text-pink-200">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+      </svg>
+      Back to Dashboard
+    </a>
+  </div>
+  
+  <div class="glass-panel p-6">
+    <h2 class="text-2xl font-bold text-slate-800 mb-6">Upload Lesson Material</h2>
+    
+    <!-- Mode Toggle -->
+    <div class="mb-6">
+      <label class="block text-sm font-medium text-slate-700 mb-2">Choose mode:</label>
+      <div class="flex gap-3">
+        <button 
+          class="flex-1 py-3 px-4 rounded-xl font-medium transition-all"
+          [ngClass]="{'bg-primary text-white': mode() === 'quiz', 'bg-white/50 text-slate-700 border border-white/30': mode() !== 'quiz'}"
+          [disabled]="isLoading()"
+          (click)="mode.set('quiz')"
+        >
+          <svg class="w-5 h-5 inline-block mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          Quiz
+        </button>
+        <button 
+          class="flex-1 py-3 px-4 rounded-xl font-medium transition-all"
+          [ngClass]="{'bg-primary text-white': mode() === 'reviewer', 'bg-white/50 text-slate-700 border border-white/30': mode() !== 'reviewer'}"
+          [disabled]="isLoading()"
+          (click)="mode.set('reviewer')"
+        >
+          <svg class="w-5 h-5 inline-block mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          Reviewer
+        </button>
+      </div>
+      <p class="text-sm text-slate-500 mt-2">
+        @if (mode() === 'quiz') {
+          Interactive multiple choice questions to test understanding
+        } @else {
+          Document summarizing key points for studying
+        }
+      </p>
+    </div>
+    
+    <div 
+      class="upload-zone"
+      [class.dragover]="isDragOver()"
+      [class.opacity-50]="isLoading()"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <input 
+        type="file" 
+        #fileInput
+        accept=".pdf,.pptx,.docx"
+        multiple
+        (change)="onFileSelect($event)"
+        class="hidden"
+        [disabled]="isLoading()"
+      />
+      
+      @if (isLoading()) {
+        <div class="text-center">
+          <div class="animate-spin h-12 w-12 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
+          <p class="text-slate-600 font-medium">{{ uploadProgress() }}%</p>
+          <p class="text-sm text-slate-500 mt-1">Processing {{ files().length }} file(s)</p>
+          
+          <div class="mt-4 w-full bg-white/30 rounded-full h-2 overflow-hidden">
+            <div 
+              class="h-full bg-primary transition-all duration-300 ease-out"
+              [style.width.%]="uploadProgress()"
+            ></div>
+          </div>
+        </div>
+      } @else {
+        <div class="text-center cursor-pointer" (click)="fileInput.click()">
+          <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-pink-100 text-primary shadow-sm dark:bg-slate-800 dark:text-pink-200">
+            <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M12 16V4m0 0l-4 4m4-4l4 4M5 20h14a2 2 0 002-2v-4a3 3 0 00-3-3h-1.1a5 5 0 00-9.8 0H6a3 3 0 00-3 3v4a2 2 0 002 2z"/>
+            </svg>
+          </div>
+          <p class="text-lg font-semibold text-slate-700">
+            Drop files here or click to browse
+          </p>
+          <p class="mt-2 text-sm text-slate-500">
+            Upload multiple PDF, DOCX, or PPTX files (max 10MB each, 50 pages)
+          </p>
+          <div class="mt-4 flex justify-center gap-2 flex-wrap">
+            <span class="px-3 py-1 bg-primary-100 text-primary-700 rounded-full text-sm font-medium">PDF</span>
+            <span class="px-3 py-1 bg-primary-100 text-primary-700 rounded-full text-sm font-medium">DOCX</span>
+            <span class="px-3 py-1 bg-primary-100 text-primary-700 rounded-full text-sm font-medium">PPTX</span>
+          </div>
+        </div>
+      }
+    </div>
+    
+    @if (files().length > 0 && !isLoading()) {
+      <div class="mt-4 p-3 bg-white/30 rounded-lg">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-sm font-medium text-slate-700">Selected Files ({{ files().length }}):</span>
+          <button (click)="clearFiles()" class="text-sm text-red-500 hover:text-red-700">Clear All</button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          @for (file of files(); track file.name) {
+            <span class="px-2 py-1 bg-white rounded-full text-sm text-slate-600 flex items-center gap-1">
+              {{ file.name }}
+              <button (click)="removeFile(file)" class="text-red-500 hover:text-red-700">×</button>
+            </span>
+          }
+        </div>
+      </div>
+    }
+    
+    @if (error()) {
+      <div class="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 animate-in">
+        {{ error() }}
+      </div>
+    }
+    
+    @if (mode() === 'quiz') {
+      <div class="mt-6">
+        <label class="block text-sm font-medium text-slate-700 mb-2">
+          Number of Questions: {{ questionCount() }}
+        </label>
+        <input 
+          type="range" 
+          min="5" 
+          max="20" 
+          [value]="questionCount()"
+          (input)="onQuestionCountChange($event)"
+          class="w-full h-2 bg-primary-200 rounded-lg appearance-none cursor-pointer"
+        />
+        <div class="flex justify-between text-sm text-slate-500 mt-1">
+          <span>5</span>
+          <span class="font-medium text-primary">{{ questionCount() }}</span>
+          <span>20</span>
+        </div>
+      </div>
+
+      <div class="mt-6">
+        <label class="block text-sm font-medium text-slate-700 mb-3">
+          Question types
+        </label>
+        <div class="grid gap-3 sm:grid-cols-3">
+          @for (type of questionTypeOptions; track type.value) {
+            <label class="flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-4 transition-all"
+              [ngClass]="{
+                'border-pink-300 bg-pink-50 text-pink-800 shadow-sm': isQuestionTypeSelected(type.value),
+                'border-white/30 bg-white/50 text-slate-700': !isQuestionTypeSelected(type.value)
+              }">
+              <input
+                type="checkbox"
+                class="mt-1 h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary"
+                [checked]="isQuestionTypeSelected(type.value)"
+                (change)="toggleQuestionType(type.value, $any($event.target).checked)"
+              />
+              <span>
+                <span class="block text-sm font-semibold">{{ type.label }}</span>
+                <span class="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-300">{{ type.description }}</span>
+              </span>
+            </label>
+          }
+        </div>
+        <p class="mt-2 text-xs text-slate-500">
+          Pick one or more types. Multiple choice stays enabled by default.
+        </p>
+      </div>
+    } @else {
+      <div class="mt-6">
+        <label class="block text-sm font-medium text-slate-700 mb-3">
+          Reviewer depth
+        </label>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <button 
+            class="rounded-2xl border px-4 py-4 text-left transition-all"
+            [ngClass]="{
+              'border-pink-300 bg-pink-50 text-pink-800 shadow-sm': reviewerDetail() === 'minimal',
+              'border-white/30 bg-white/50 text-slate-700': reviewerDetail() !== 'minimal'
+            }"
+            [disabled]="isLoading()"
+            (click)="setReviewerDetail('minimal')"
+          >
+            <div class="text-sm font-semibold">Minimal</div>
+            <div class="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-300">A few concise key points for quick studying.</div>
+          </button>
+          <button 
+            class="rounded-2xl border px-4 py-4 text-left transition-all"
+            [ngClass]="{
+              'border-pink-300 bg-pink-50 text-pink-800 shadow-sm': reviewerDetail() === 'detailed',
+              'border-white/30 bg-white/50 text-slate-700': reviewerDetail() !== 'detailed'
+            }"
+            [disabled]="isLoading()"
+            (click)="setReviewerDetail('detailed')"
+          >
+            <div class="text-sm font-semibold">Detailed</div>
+            <div class="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-300">More key points with sub-points for deeper review.</div>
+          </button>
+        </div>
+      </div>
+    }
+    
+    @if (files().length > 0 && !isLoading()) {
+      <button (click)="processFiles()" class="btn-primary w-full mt-6">
+        Generate {{ mode() === 'quiz' ? 'Quiz' : 'Reviewer' }}
+      </button>
+    }
+  </div>
+</main>

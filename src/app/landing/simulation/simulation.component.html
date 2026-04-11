@@ -1,0 +1,395 @@
+<app-header></app-header>
+
+<main class="relative overflow-hidden">
+  <div class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,_rgba(251,207,232,0.62)_0,_transparent_32%),radial-gradient(circle_at_top_right,_rgba(244,114,182,0.16)_0,_transparent_26%),linear-gradient(180deg,#fff7fb_0%,#ffffff_45%,#fdf2f8_100%)] dark:hidden"></div>
+  <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem] bg-[radial-gradient(circle_at_50%_0%,rgba(236,72,153,0.18),transparent_65%)] dark:hidden"></div>
+
+  <section class="mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 lg:px-8 lg:pb-24 lg:pt-14">
+    <div class="grid gap-12 lg:grid-cols-12 lg:items-start">
+      <div class="lg:col-span-5">
+        <p class="text-xs font-semibold uppercase tracking-[0.35em] text-pink-500 dark:text-pink-300">
+          Simulation
+        </p>
+        <h1 class="mt-4 max-w-xl text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl dark:text-slate-50">
+          Show the workflow without using live AI.
+        </h1>
+        <p class="mt-5 max-w-xl text-lg leading-8 text-slate-600 dark:text-slate-300">
+          This section is for testing only. Upload the example deck, see the short loading state, and preview the sample quiz generated from the lesson material.
+        </p>
+
+        <div class="mt-8 flex flex-col gap-4 sm:flex-row">
+          <button
+            type="button"
+            (click)="openUploadPicker()"
+            class="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-pink-600 to-rose-500 px-6 py-3 text-base font-semibold text-white shadow-lg shadow-pink-500/25 transition duration-500 ease-out hover:-translate-y-0.5 hover:shadow-pink-500/35 dark:from-pink-500 dark:to-rose-400"
+          >
+            Upload example
+          </button>
+          <a
+            routerLink="/home"
+            class="inline-flex items-center justify-center rounded-full border border-pink-200 bg-white/85 px-6 py-3 text-base font-semibold text-slate-700 shadow-sm transition duration-500 ease-out hover:border-pink-300 hover:bg-pink-50 hover:text-pink-700 dark:bg-slate-900/75 dark:text-slate-100 dark:hover:bg-slate-800 dark:hover:text-pink-200"
+          >
+            Back to home
+          </a>
+        </div>
+
+        <div class="mt-10 grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+          @for (step of steps; track step.title) {
+            <article class="rounded-[1.5rem] border border-pink-100 bg-white/85 p-5 shadow-sm backdrop-blur dark:border-pink-900/30 dark:bg-slate-900/80">
+              <div class="flex items-start gap-4">
+                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 text-sm font-semibold text-white shadow-sm dark:from-pink-400 dark:to-rose-400">
+                  {{ step.step }}
+                </div>
+                <div>
+                  <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-50">
+                    {{ step.title }}
+                  </h2>
+                  <p class="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                    {{ step.text }}
+                  </p>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        @if (stage() === 'intro' || stage() === 'chooser') {
+          <div class="rounded-[2.25rem] border border-pink-100/80 bg-white/75 p-5 shadow-[0_30px_80px_-35px_rgba(190,24,93,0.28)] backdrop-blur-xl dark:border-slate-700 dark:bg-slate-900/75">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.35em] text-pink-500 dark:text-pink-300">
+                  Upload preview
+                </p>
+                <h2 class="mt-2 text-2xl font-semibold text-slate-950 dark:text-slate-50">
+                  Choose the sample file
+                </h2>
+              </div>
+              <span class="rounded-full border border-pink-200 bg-pink-50 px-3 py-1 text-xs font-semibold text-pink-700 dark:border-pink-900/40 dark:bg-pink-950/40 dark:text-pink-200">
+                Testing only
+              </span>
+            </div>
+
+            @if (!showSamplePicker()) {
+              <div class="mt-8 flex min-h-[18rem] items-center justify-center rounded-[2rem] border border-dashed border-pink-200 bg-pink-50/70 px-6 text-center dark:border-pink-900/30 dark:bg-slate-950/40">
+                <div class="max-w-md">
+                  <p class="text-sm font-semibold uppercase tracking-[0.3em] text-pink-500 dark:text-pink-300">
+                    Upload button
+                  </p>
+                  <p class="mt-3 text-lg font-semibold text-slate-900 dark:text-slate-50">
+                    Tap upload to reveal the example.pptx option.
+                  </p>
+                  <p class="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                    The sample file is ready for simulation so we can show the full flow without needing live uploads.
+                  </p>
+                  <button
+                    type="button"
+                    (click)="openUploadPicker()"
+                    class="mt-6 inline-flex items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-semibold text-pink-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-pink-50 dark:bg-slate-900 dark:text-pink-200 dark:hover:bg-slate-800"
+                  >
+                    Reveal sample file
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <div class="mt-8 grid gap-4">
+                <button
+                  type="button"
+                  (click)="openSamplePreview()"
+                  class="group flex items-center justify-between gap-4 rounded-[1.75rem] border border-pink-100 bg-white px-5 py-4 text-left shadow-[0_20px_50px_-25px_rgba(190,24,93,0.3)] transition duration-500 ease-out hover:-translate-y-0.5 hover:border-pink-200 hover:shadow-[0_22px_60px_-28px_rgba(190,24,93,0.35)] dark:border-pink-900/30 dark:bg-slate-950/85 dark:hover:border-pink-800/60"
+                >
+                  <div class="flex items-center gap-4">
+                    <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-fuchsia-500/15 to-pink-500/15 text-fuchsia-600 dark:from-fuchsia-400/15 dark:to-pink-400/15 dark:text-fuchsia-300">
+                      <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M7 3h5l5 5v13H7V3z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M12 3v5h5" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p class="text-xs font-semibold uppercase tracking-[0.3em] text-pink-500 dark:text-pink-300">
+                        example.pptx
+                      </p>
+                      <h3 class="mt-1 text-xl font-semibold text-slate-950 dark:text-slate-50">
+                        Informative writing deck
+                      </h3>
+                      <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                        Click to simulate the quiz generation flow.
+                      </p>
+                    </div>
+                  </div>
+                  <span class="rounded-full border border-pink-200 bg-pink-50 px-3 py-1 text-xs font-semibold text-pink-700 transition group-hover:bg-pink-100 dark:border-pink-900/40 dark:bg-pink-950/40 dark:text-pink-200">
+                    Run sample
+                  </span>
+                </button>
+                <p class="text-center text-sm text-slate-500 dark:text-slate-400">
+                  First preview the PowerPoint slides, then continue to the quiz.
+                </p>
+              </div>
+            }
+
+            @if (error()) {
+              <div class="mt-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-200">
+                {{ error() }}
+              </div>
+            }
+          </div>
+        } @else if (stage() === 'loading') {
+          <div class="rounded-[2.25rem] border border-pink-100/80 bg-white/75 p-8 shadow-[0_30px_80px_-35px_rgba(190,24,93,0.28)] backdrop-blur-xl dark:border-slate-700 dark:bg-slate-900/75">
+            <div class="flex items-center gap-4">
+              <div class="flex h-16 w-16 items-center justify-center rounded-[1.5rem] bg-gradient-to-br from-pink-500 to-rose-500 shadow-lg shadow-pink-500/25 dark:from-pink-400 dark:to-rose-400">
+                <svg class="h-8 w-8 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+                </svg>
+              </div>
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.3em] text-pink-500 dark:text-pink-300">
+                  Loading
+                </p>
+                <h2 class="mt-2 text-2xl font-semibold text-slate-950 dark:text-slate-50">
+                  {{ loadingText() }}
+                </h2>
+              </div>
+            </div>
+
+            <div class="mt-8 rounded-[2rem] border border-pink-100 bg-pink-50/70 p-5 dark:border-pink-900/30 dark:bg-slate-950/40">
+              <p class="text-sm font-semibold uppercase tracking-[0.25em] text-pink-600 dark:text-pink-300">
+                example.pptx
+              </p>
+              <p class="mt-3 text-base leading-7 text-slate-600 dark:text-slate-300">
+                The sample quiz is being prepared from the saved simulation output.
+              </p>
+            </div>
+          </div>
+        } @else if (stage() === 'quiz' && currentQuestion()) {
+          <div class="rounded-[2.25rem] border border-pink-100/80 bg-white/75 p-5 shadow-[0_30px_80px_-35px_rgba(190,24,93,0.28)] backdrop-blur-xl dark:border-slate-700 dark:bg-slate-900/75">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.3em] text-pink-500 dark:text-pink-300">
+                  Quiz preview
+                </p>
+                <h2 class="mt-2 text-2xl font-semibold text-slate-950 dark:text-slate-50">
+                  {{ quiz()?.title }}
+                </h2>
+              </div>
+              <div class="rounded-full border border-pink-200 bg-pink-50 px-4 py-2 text-sm font-semibold text-pink-700 dark:border-pink-900/40 dark:bg-pink-950/40 dark:text-pink-200">
+                {{ score() }} correct
+              </div>
+            </div>
+
+            <div class="mt-6 h-2 rounded-full bg-slate-100 dark:bg-slate-800">
+              <div class="h-2 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 transition-all duration-700 ease-out" [style.width.%]="progress()"></div>
+            </div>
+
+            <div class="mt-8 grid gap-8 lg:grid-cols-12">
+              <div class="lg:col-span-8">
+                <p class="text-sm font-semibold uppercase tracking-[0.28em] text-slate-500 dark:text-slate-400">
+                  Question {{ currentIndex() + 1 }} of {{ totalQuestions() }}
+                </p>
+                <h3 class="mt-3 text-2xl font-semibold leading-tight text-slate-950 dark:text-slate-50">
+                  {{ currentQuestion()?.question }}
+                </h3>
+
+                <div class="mt-6 grid gap-3">
+                  @for (option of currentQuestion()?.options; track option.id) {
+                    <button
+                      type="button"
+                      (click)="chooseAnswer(option.id)"
+                      class="flex items-start gap-4 rounded-[1.5rem] border px-4 py-4 text-left transition duration-300 ease-out"
+                      [class.border-pink-200]="selectedAnswer() === option.id && !showFeedback()"
+                      [class.bg-pink-50]="selectedAnswer() === option.id && !showFeedback()"
+                      [class.border-pink-100]="!showFeedback() && selectedAnswer() !== option.id"
+                      [class.bg-white]="!showFeedback() && selectedAnswer() !== option.id"
+                      [class.border-emerald-300]="showFeedback() && option.id === currentQuestion()?.correctAnswer"
+                      [class.bg-emerald-50]="showFeedback() && option.id === currentQuestion()?.correctAnswer"
+                      [class.border-rose-300]="showFeedback() && selectedAnswer() === option.id && option.id !== currentQuestion()?.correctAnswer"
+                      [class.bg-rose-50]="showFeedback() && selectedAnswer() === option.id && option.id !== currentQuestion()?.correctAnswer"
+                      class="dark:border-slate-700 dark:bg-slate-950/80"
+                      [disabled]="showFeedback()"
+                    >
+                      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-pink-50 text-sm font-semibold text-pink-700 dark:bg-pink-950/40 dark:text-pink-200">
+                        {{ option.id }}
+                      </span>
+                      <span class="pt-1 text-base font-medium text-slate-700 dark:text-slate-200">
+                        {{ option.text }}
+                      </span>
+                    </button>
+                  }
+                </div>
+
+                @if (showFeedback()) {
+                  @if (isCurrentAnswerCorrect()) {
+                    <div class="mt-6 rounded-[1.75rem] border border-emerald-200 bg-emerald-50 px-5 py-4 dark:border-emerald-900/40 dark:bg-emerald-950/20">
+                      <p class="text-sm font-semibold uppercase tracking-[0.25em] text-emerald-600 dark:text-emerald-300">
+                        Correct answer
+                      </p>
+                      <p class="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                        {{ currentQuestion()?.explanation }}
+                      </p>
+                    </div>
+                  } @else {
+                    <div class="mt-6 rounded-[1.75rem] border border-rose-200 bg-rose-50 px-5 py-4 dark:border-rose-900/40 dark:bg-rose-950/20">
+                      <p class="text-sm font-semibold uppercase tracking-[0.25em] text-rose-600 dark:text-rose-300">
+                        Not quite
+                      </p>
+                      <p class="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                        {{ currentQuestion()?.explanation }}
+                      </p>
+                    </div>
+                  }
+                }
+
+                <div class="mt-6 flex items-center justify-between gap-4">
+                  <p class="text-sm text-slate-500 dark:text-slate-400">
+                    This preview uses the saved sample output from examplequiz.json.
+                  </p>
+                  <button
+                    type="button"
+                    (click)="nextQuestion()"
+                    [disabled]="!showFeedback()"
+                    class="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-pink-600 to-rose-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-pink-500/25 transition duration-500 ease-out hover:-translate-y-0.5 hover:shadow-pink-500/35 disabled:cursor-not-allowed disabled:opacity-50 dark:from-pink-500 dark:to-rose-400"
+                  >
+                    {{ currentIndex() + 1 >= totalQuestions() ? 'Finish preview' : 'Next question' }}
+                  </button>
+                </div>
+              </div>
+
+              <aside class="lg:col-span-4">
+                <div class="rounded-[1.75rem] border border-pink-100 bg-pink-50/70 p-5 dark:border-pink-900/30 dark:bg-slate-950/40">
+                  <p class="text-xs font-semibold uppercase tracking-[0.3em] text-pink-500 dark:text-pink-300">
+                    Simulation details
+                  </p>
+                  <dl class="mt-4 space-y-4">
+                    <div class="rounded-2xl bg-white/80 p-4 dark:bg-slate-900/80">
+                      <dt class="text-sm font-medium text-slate-500 dark:text-slate-400">Source file</dt>
+                      <dd class="mt-1 text-base font-semibold text-slate-950 dark:text-slate-50">example.pptx</dd>
+                    </div>
+                    <div class="rounded-2xl bg-white/80 p-4 dark:bg-slate-900/80">
+                      <dt class="text-sm font-medium text-slate-500 dark:text-slate-400">Quiz title</dt>
+                      <dd class="mt-1 text-base font-semibold text-slate-950 dark:text-slate-50">{{ quiz()?.title }}</dd>
+                    </div>
+                    <div class="rounded-2xl bg-white/80 p-4 dark:bg-slate-900/80">
+                      <dt class="text-sm font-medium text-slate-500 dark:text-slate-400">Progress</dt>
+                      <dd class="mt-1 text-base font-semibold text-slate-950 dark:text-slate-50">{{ currentIndex() + 1 }} / {{ totalQuestions() }}</dd>
+                    </div>
+                  </dl>
+                </div>
+              </aside>
+            </div>
+          </div>
+        } @else if (stage() === 'complete') {
+          <div class="rounded-[2.25rem] border border-pink-100/80 bg-white/75 p-8 shadow-[0_30px_80px_-35px_rgba(190,24,93,0.28)] backdrop-blur-xl dark:border-slate-700 dark:bg-slate-900/75">
+            <p class="text-xs font-semibold uppercase tracking-[0.35em] text-pink-500 dark:text-pink-300">
+              Simulation complete
+            </p>
+            <h2 class="mt-4 text-3xl font-semibold text-slate-950 dark:text-slate-50">
+              You answered {{ score() }} out of {{ totalQuestions() }} correctly.
+            </h2>
+            <p class="mt-4 max-w-2xl text-base leading-8 text-slate-600 dark:text-slate-300">
+              This simulation shows the sample quiz flow from upload to review.
+            </p>
+
+            <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                (click)="restartSimulation()"
+                class="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-pink-600 to-rose-500 px-6 py-3 text-base font-semibold text-white shadow-lg shadow-pink-500/25 transition duration-500 ease-out hover:-translate-y-0.5 hover:shadow-pink-500/35 dark:from-pink-500 dark:to-rose-400"
+              >
+                Run again
+              </button>
+              <a
+                routerLink="/home"
+                class="inline-flex items-center justify-center rounded-full border border-pink-200 bg-white/85 px-6 py-3 text-base font-semibold text-slate-700 shadow-sm transition duration-500 ease-out hover:border-pink-300 hover:bg-pink-50 hover:text-pink-700 dark:bg-slate-900/75 dark:text-slate-100 dark:hover:bg-slate-800 dark:hover:text-pink-200"
+              >
+                Back to home
+              </a>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  @if (showPreviewModal()) {
+    <div class="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/70 px-4 py-6 backdrop-blur-sm">
+      <div class="relative w-full max-w-7xl overflow-hidden rounded-[2rem] border border-pink-100 bg-white shadow-[0_30px_100px_-30px_rgba(15,23,42,0.5)] dark:border-slate-700 dark:bg-slate-950">
+        <div class="flex items-center justify-between gap-4 border-b border-pink-100 px-5 py-4 dark:border-slate-800">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.3em] text-pink-500 dark:text-pink-300">
+              PowerPoint preview
+            </p>
+            <h2 class="mt-2 text-xl font-semibold text-slate-950 dark:text-slate-50">
+              example.pptx
+            </h2>
+          </div>
+          <button
+            type="button"
+            (click)="closePreviewModal()"
+            class="rounded-full border border-pink-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-pink-300 hover:bg-pink-50 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100 dark:hover:bg-slate-800"
+          >
+            Close
+          </button>
+        </div>
+
+        <div class="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <div class="relative min-h-[60vh] overflow-hidden rounded-[1.75rem] border border-pink-100 bg-white dark:border-slate-800 dark:bg-slate-900">
+            <div #pptxPreviewHost class="h-[60vh] w-full"></div>
+            @if (isLoading()) {
+              <div class="absolute inset-0 flex items-center justify-center bg-white/90 backdrop-blur-sm dark:bg-slate-950/80">
+                <div class="text-center">
+                  <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-[1.5rem] bg-gradient-to-br from-pink-500 to-rose-500 shadow-lg shadow-pink-500/25 dark:from-pink-400 dark:to-rose-400">
+                    <svg class="h-8 w-8 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+                    </svg>
+                  </div>
+                  <p class="mt-4 text-sm font-semibold uppercase tracking-[0.3em] text-pink-500 dark:text-pink-300">
+                    Loading preview
+                  </p>
+                  <p class="mt-2 text-base text-slate-600 dark:text-slate-300">
+                    {{ loadingText() }}
+                  </p>
+                </div>
+              </div>
+            }
+          </div>
+
+          <aside class="rounded-[1.5rem] border border-pink-100 bg-pink-50/70 p-5 dark:border-pink-900/30 dark:bg-slate-950/40">
+            <p class="text-xs font-semibold uppercase tracking-[0.3em] text-pink-500 dark:text-pink-300">
+              Preview steps
+            </p>
+            <p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
+              Review the slide deck in the modal, then continue when you are ready to see the sample quiz.
+            </p>
+
+            <div class="mt-6 flex flex-col gap-3">
+              <button
+                type="button"
+                (click)="continueFromPreview()"
+                class="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-pink-600 to-rose-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-pink-500/25 transition duration-500 ease-out hover:-translate-y-0.5 hover:shadow-pink-500/35 dark:from-pink-500 dark:to-rose-400"
+              >
+                Continue to quiz
+              </button>
+              <button
+                type="button"
+                (click)="closePreviewModal()"
+                class="inline-flex items-center justify-center rounded-full border border-pink-200 bg-white/85 px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition duration-500 ease-out hover:border-pink-300 hover:bg-pink-50 hover:text-pink-700 dark:bg-slate-900/75 dark:text-slate-100 dark:hover:bg-slate-800 dark:hover:text-pink-200"
+              >
+                Back to sample picker
+              </button>
+            </div>
+
+            @if (error()) {
+              <div class="mt-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-200">
+                {{ error() }}
+              </div>
+            }
+          </aside>
+        </div>
+      </div>
+    </div>
+  }
+</main>
+
+<app-footer></app-footer>

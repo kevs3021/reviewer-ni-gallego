@@ -1,0 +1,148 @@
+{
+  "id": "simulation-example-quiz",
+  "title": "Informative Writing Fundamentals",
+  "sourceFile": {
+    "name": "example.pptx",
+    "type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "size": 296435
+  },
+  "generatedAt": "2026-04-11T12:00:00.000Z",
+  "questionCount": 10,
+  "questions": [
+    {
+      "id": "sim-q-1",
+      "type": "multiple-choice",
+      "question": "What is the main purpose of informative writing?",
+      "options": [
+        { "id": "A", "text": "To provide clear facts and explain a topic objectively" },
+        { "id": "B", "text": "To persuade readers to agree with a personal opinion" },
+        { "id": "C", "text": "To tell a fictional story with characters and dialogue" },
+        { "id": "D", "text": "To entertain readers with jokes and dramatic scenes" }
+      ],
+      "correctAnswer": "A",
+      "explanation": "Informative writing is meant to educate the reader by explaining a topic in a clear, objective way."
+    },
+    {
+      "id": "sim-q-2",
+      "type": "multiple-choice",
+      "question": "Where is informative writing most often found?",
+      "options": [
+        { "id": "A", "text": "Textbooks, articles, essays, research papers, and other academic materials" },
+        { "id": "B", "text": "Social media comments and personal chats" },
+        { "id": "C", "text": "Advertisement slogans and product jingles" },
+        { "id": "D", "text": "Fantasy novels and comic strips" }
+      ],
+      "correctAnswer": "A",
+      "explanation": "Informative writing is commonly used in academic and reference-style materials that explain facts and ideas."
+    },
+    {
+      "id": "sim-q-3",
+      "type": "multiple-choice",
+      "question": "What should writers focus on when creating informative writing?",
+      "options": [
+        { "id": "A", "text": "Presenting facts and evidence" },
+        { "id": "B", "text": "Sharing personal opinions and feelings" },
+        { "id": "C", "text": "Winning an argument at all costs" },
+        { "id": "D", "text": "Using only jokes and exaggeration" }
+      ],
+      "correctAnswer": "A",
+      "explanation": "The lesson emphasizes that informative writing is objective and should rely on facts and evidence."
+    },
+    {
+      "id": "sim-q-4",
+      "type": "multiple-choice",
+      "question": "Why is it important to narrow the scope of an informative topic?",
+      "options": [
+        { "id": "A", "text": "To keep the research and writing manageable" },
+        { "id": "B", "text": "To make the topic impossible to explain" },
+        { "id": "C", "text": "To avoid using any factual details" },
+        { "id": "D", "text": "To turn the topic into a personal story" }
+      ],
+      "correctAnswer": "A",
+      "explanation": "A narrow scope helps keep the project focused, specific, and easier to research."
+    },
+    {
+      "id": "sim-q-5",
+      "type": "multiple-choice",
+      "question": "What is the purpose of creating a research question?",
+      "options": [
+        { "id": "A", "text": "To guide research and help shape the thesis statement" },
+        { "id": "B", "text": "To replace the need for any sources" },
+        { "id": "C", "text": "To make the essay more opinion-based" },
+        { "id": "D", "text": "To keep the topic broad and unfocused" }
+      ],
+      "correctAnswer": "A",
+      "explanation": "A research question gives direction and helps the writer focus the topic before drafting."
+    },
+    {
+      "id": "sim-q-6",
+      "type": "multiple-choice",
+      "question": "Which source is most appropriate for informative writing?",
+      "options": [
+        { "id": "A", "text": "A government publication" },
+        { "id": "B", "text": "An opinion blog post" },
+        { "id": "C", "text": "A private diary entry" },
+        { "id": "D", "text": "A product advertisement" }
+      ],
+      "correctAnswer": "A",
+      "explanation": "The lesson lists objective sources such as government publications, textbooks, encyclopedias, and science publications."
+    },
+    {
+      "id": "sim-q-7",
+      "type": "multiple-choice",
+      "question": "What does a thesis statement do in informative writing?",
+      "options": [
+        { "id": "A", "text": "It ends the paper with a surprise twist" },
+        { "id": "B", "text": "It introduces a character conflict" },
+        { "id": "C", "text": "It explains the focus of the writing" },
+        { "id": "D", "text": "It replaces the need for an introduction" }
+      ],
+      "correctAnswer": "C",
+      "explanation": "A thesis statement appears in the introduction and tells the reader what the writing will focus on."
+    },
+    {
+      "id": "sim-q-8",
+      "type": "multiple-choice",
+      "question": "After completing research, what should a writer do to create a thesis statement?",
+      "options": [
+        { "id": "A", "text": "Ignore the research question completely" },
+        { "id": "B", "text": "Revisit the research question and answer it" },
+        { "id": "C", "text": "Choose a random topic unrelated to the lesson" },
+        { "id": "D", "text": "Turn the essay into a personal diary" }
+      ],
+      "correctAnswer": "B",
+      "explanation": "The lesson explains that the research question should guide the thesis statement after research is complete."
+    },
+    {
+      "id": "sim-q-9",
+      "type": "multiple-choice",
+      "question": "Which organizational method presents information in the order of events?",
+      "options": [
+        { "id": "A", "text": "Chronological" },
+        { "id": "B", "text": "Classification" },
+        { "id": "C", "text": "Spatial" },
+        { "id": "D", "text": "Hierarchical" }
+      ],
+      "correctAnswer": "A",
+      "explanation": "Chronological organization is used for historical events, biographies, and how-to directions."
+    },
+    {
+      "id": "sim-q-10",
+      "type": "multiple-choice",
+      "question": "Which organizational method arranges information from the main topic to subcategories?",
+      "options": [
+        { "id": "A", "text": "Spatial" },
+        { "id": "B", "text": "Chronological" },
+        { "id": "C", "text": "Hierarchical" },
+        { "id": "D", "text": "Persuasive" }
+      ],
+      "correctAnswer": "C",
+      "explanation": "Hierarchical organization moves from a broad idea to smaller subtopics within it."
+    }
+  ],
+  "metadata": {
+    "difficulty": "medium",
+    "subject": "Informative Writing",
+    "estimatedTime": 5
+  }
+}
