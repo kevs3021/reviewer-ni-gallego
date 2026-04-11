@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, inject, signal } from '@angular/core';
+import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { HeaderComponent } from '../../shared/components/header/header.component';
@@ -13,7 +13,7 @@ import { StorageService } from '../../core/services/storage.service';
   template: `
     <app-header [isAppPage]="true"></app-header>
     <main class="mx-auto max-w-5xl px-4 py-8">
-      @if (reviewer()) {
+      @if (reviewer(); as review) {
         <div class="rounded-[2rem] border border-pink-100 bg-white/85 p-6 shadow-[0_24px_70px_-35px_rgba(190,24,93,0.28)] backdrop-blur dark:border-slate-700 dark:bg-slate-950/80">
           <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <a routerLink="/app/dashboard" class="inline-flex items-center gap-2 rounded-full border border-pink-200 bg-white/85 px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-pink-300 hover:bg-pink-50 hover:text-pink-700 dark:border-slate-700 dark:bg-slate-900/75 dark:text-slate-100 dark:hover:bg-slate-800 dark:hover:text-pink-200">
@@ -30,18 +30,18 @@ import { StorageService } from '../../core/services/storage.service';
 
           <div class="mx-auto max-w-3xl">
             <h1 class="text-center text-3xl font-semibold text-slate-950 dark:text-slate-50">
-              {{ reviewer()?.title }}
+              {{ review.title }}
             </h1>
 
             <div class="mt-5 flex flex-wrap items-center justify-center gap-3 text-sm text-slate-500 dark:text-slate-400">
               <span class="rounded-full border border-pink-200 bg-pink-50 px-3 py-1 font-medium text-pink-700 dark:border-pink-900/40 dark:bg-pink-950/40 dark:text-pink-200">
-                Source: {{ reviewer()?.sourceFile?.name }}
+                Source: {{ review.sourceFile.name }}
               </span>
               <span class="rounded-full border border-pink-200 bg-white px-3 py-1 font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900/75 dark:text-slate-300">
-                Generated: {{ reviewer()?.generatedAt | date:'mediumDate' }}
+                Generated: {{ review.generatedAt | date:'mediumDate' }}
               </span>
               <span class="rounded-full border border-pink-200 bg-white px-3 py-1 font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900/75 dark:text-slate-300">
-                Key points: {{ reviewer()?.keyPoints?.length }}
+                Key points: {{ review.keyPoints.length }}
               </span>
             </div>
 
@@ -49,14 +49,14 @@ import { StorageService } from '../../core/services/storage.service';
               <section>
                 <h2 class="text-sm font-semibold uppercase tracking-[0.35em] text-pink-500 dark:text-pink-300">Introduction</h2>
                 <p class="mt-4 text-base leading-8 text-slate-700 dark:text-slate-300">
-                  {{ reviewer()?.introduction }}
+                  {{ review.introduction }}
                 </p>
               </section>
 
               <section class="mt-8 border-t border-pink-100 pt-8 dark:border-slate-800">
                 <h2 class="text-sm font-semibold uppercase tracking-[0.35em] text-pink-500 dark:text-pink-300">Context</h2>
                 <div class="mt-5 space-y-6">
-                  @for (kp of reviewer()?.keyPoints; track kp.id; let i = $index) {
+                  @for (kp of review.keyPoints; track kp.id; let i = $index) {
                     <article class="rounded-[1.35rem] border border-pink-100/80 bg-pink-50/40 p-5 dark:border-slate-700 dark:bg-slate-900/50">
                       <div class="flex items-start gap-4">
                         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 text-sm font-semibold text-white shadow-sm">
@@ -64,12 +64,12 @@ import { StorageService } from '../../core/services/storage.service';
                         </div>
                         <div class="min-w-0 flex-1">
                           <h3 class="text-lg font-semibold text-slate-950 dark:text-slate-50">
-                            {{ kp.title || kp.keywords?.[0] }}
+                            {{ kp.title || kp.keywords[0] }}
                           </h3>
                           <p class="mt-2 text-base leading-7 text-slate-700 dark:text-slate-300">
                             {{ kp.content }}
                           </p>
-                          @if (kp.keywords?.length) {
+                          @if (kp.keywords.length) {
                             <p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-400">
                               <span class="font-semibold text-slate-800 dark:text-slate-200">Keywords:</span>
                               @for (keyword of kp.keywords; track keyword; let last = $last) {
@@ -97,7 +97,7 @@ import { StorageService } from '../../core/services/storage.service';
               <section class="mt-8 border-t border-pink-100 pt-8 dark:border-slate-800">
                 <h2 class="text-sm font-semibold uppercase tracking-[0.35em] text-pink-500 dark:text-pink-300">Conclusion</h2>
                 <p class="mt-4 text-base leading-8 text-slate-700 dark:text-slate-300">
-                  {{ reviewer()?.conclusion }}
+                  {{ review.conclusion }}
                 </p>
               </section>
             </article>
@@ -120,7 +120,7 @@ import { StorageService } from '../../core/services/storage.service';
             <div>
               <p class="text-xs font-semibold uppercase tracking-[0.3em] text-pink-500 dark:text-pink-300">PDF preview</p>
               <h2 class="mt-2 text-xl font-semibold text-slate-950 dark:text-slate-50">
-                {{ reviewer()?.title }}.pdf
+                {{ reviewerTitle() }}.pdf
               </h2>
             </div>
             <button type="button" (click)="closePdfPreview()" class="rounded-full border border-pink-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-pink-300 hover:bg-pink-50 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100 dark:hover:bg-slate-800">
@@ -217,6 +217,7 @@ export class ReviewerViewerComponent implements OnDestroy {
   private sanitizer = inject(DomSanitizer);
 
   reviewer = signal<ReviewerContent | null>(null);
+  reviewerTitle = computed(() => this.reviewer()?.title || 'reviewer');
   showPdfPreview = signal(false);
   isBuildingPdf = signal(false);
   pdfVariant = signal<'detailed' | 'simplified'>('detailed');

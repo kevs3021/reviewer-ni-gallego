@@ -215,7 +215,7 @@ export class QuizService {
 
   private async extractFromPDF(file: File, onProgress?: (progress: number) => void): Promise<string> {
     const pdfjsLib = await import('pdfjs-dist');
-    pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
+    pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('/assets/pdfjs/pdf.worker.min.mjs', document.baseURI).toString();
 
     const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
     let text = '';

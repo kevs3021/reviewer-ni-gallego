@@ -7,39 +7,43 @@
         <span class="text-slate-500">{{ currentIndex() + 1 }} / {{ questions().length }}</span>
       </div>
       
-      <h3 class="text-lg font-semibold text-slate-800 mb-6">{{ currentQuestion()?.question }}</h3>
+      @if (currentQuestion(); as question) {
+        <h3 class="text-lg font-semibold text-slate-800 mb-6">{{ question.question }}</h3>
+      }
       
-      @if (currentQuestionType() === 'identification') {
-        <div class="space-y-3">
-          <input
-            type="text"
-            class="input-field"
-            placeholder="Type your answer"
-            [value]="typedAnswer()"
-            [disabled]="showFeedback()"
-            (input)="typedAnswer.set($any($event.target).value)"
-            (keyup.enter)="submitTypedAnswer()"
-          />
-          <button class="btn-primary w-full" [disabled]="showFeedback() || !typedAnswer().trim()" (click)="submitTypedAnswer()">
-            Submit Answer
-          </button>
-        </div>
-      } @else {
-        <div class="space-y-3">
-          @for (option of currentQuestion()?.options || []; track option.id) {
-            <button 
-              class="option-btn" 
-              [class.selected]="selectedAnswer() === option.id" 
-              [class.correct]="showFeedback() && option.id === currentQuestion()?.correctAnswer" 
-              [class.incorrect]="showFeedback() && selectedAnswer() === option.id && option.id !== currentQuestion()?.correctAnswer" 
-              [disabled]="showFeedback()" 
-              (click)="selectAnswer(option.id)"
-            >
-              <span class="font-bold text-primary mr-2">{{ option.id }}.</span>
-              <span>{{ option.text }}</span>
+      @if (currentQuestion(); as question) {
+        @if (question.type === 'identification') {
+          <div class="space-y-3">
+            <input
+              type="text"
+              class="input-field"
+              placeholder="Type your answer"
+              [value]="typedAnswer()"
+              [disabled]="showFeedback()"
+              (input)="typedAnswer.set($any($event.target).value)"
+              (keyup.enter)="submitTypedAnswer()"
+            />
+            <button class="btn-primary w-full" [disabled]="showFeedback() || !typedAnswer().trim()" (click)="submitTypedAnswer()">
+              Submit Answer
             </button>
-          }
-        </div>
+          </div>
+        } @else {
+          <div class="space-y-3">
+            @for (option of question.options; track option.id) {
+              <button 
+                class="option-btn" 
+                [class.selected]="selectedAnswer() === option.id" 
+                [class.correct]="showFeedback() && option.id === question.correctAnswer" 
+                [class.incorrect]="showFeedback() && selectedAnswer() === option.id && option.id !== question.correctAnswer" 
+                [disabled]="showFeedback()" 
+                (click)="selectAnswer(option.id)"
+              >
+                <span class="font-bold text-primary mr-2">{{ option.id }}.</span>
+                <span>{{ option.text }}</span>
+              </button>
+            }
+          </div>
+        }
       }
       
       @if (showFeedback()) {
@@ -50,11 +54,15 @@
           <p class="font-semibold" [ngClass]="{'text-green-700': isCorrect(), 'text-red-700': !isCorrect()}">
             {{ isCorrect() ? 'Correct!' : 'Incorrect' }}
           </p>
-          @if (currentQuestion()?.explanation) {
-            <p class="text-sm mt-1 text-slate-600">{{ currentQuestion()?.explanation }}</p>
+          @if (currentQuestion(); as question) {
+            @if (question.explanation) {
+              <p class="text-sm mt-1 text-slate-600">{{ question.explanation }}</p>
+            }
           }
           @if (!isCorrect()) {
-            <p class="text-sm mt-1 text-slate-600">Correct answer: {{ currentQuestion()?.correctAnswer }}</p>
+            @if (currentQuestion(); as question) {
+              <p class="text-sm mt-1 text-slate-600">Correct answer: {{ question.correctAnswer }}</p>
+            }
           }
         </div>
         
