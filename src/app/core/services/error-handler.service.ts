@@ -31,8 +31,8 @@ export class ErrorHandlerService {
   private getUserMessage(error: any): string {
     const errorMessage = error?.message?.toLowerCase() || '';
     
-    if (errorMessage.includes('file too large') || errorMessage.includes('10mb')) {
-      return 'File exceeds 10MB limit. Please upload a smaller file.';
+    if (errorMessage.includes('file too large') || errorMessage.includes('10mb') || errorMessage.includes('100mb')) {
+      return 'File exceeds 100MB limit. Please upload a smaller file.';
     }
     
     if (errorMessage.includes('unsupported') || errorMessage.includes('pdf') || errorMessage.includes('pptx')) {

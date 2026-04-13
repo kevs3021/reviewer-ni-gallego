@@ -9,7 +9,8 @@
     "test": "ng test",
     "deploy:functions": "npx firebase deploy --only functions",
     "deploy:hosting": "npx firebase deploy --only hosting",
-    "emulators": "npx firebase emulators:start"
+    "emulators": "npx firebase emulators:start",
+    "vercel:pause": "node scripts/pause-vercel.mjs"
   },
   "private": true,
   "dependencies": {

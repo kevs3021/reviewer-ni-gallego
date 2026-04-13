@@ -2,7 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { AIService, ReviewerDetailLevel } from './ai.service';
 import { FirebaseService } from './firebase.service';
 import { StorageService } from './storage.service';
-import { Quiz, QuizQuestionType, QuizSummary, ReviewerContent } from '../models/quiz.model';
+import { Quiz, QuizDifficulty, QuizQuestionType, QuizSummary, ReviewerContent } from '../models/quiz.model';
 
 @Injectable({
   providedIn: 'root'
@@ -24,7 +24,7 @@ export class QuizService {
 
   private async withGeneration<T>(task: () => Promise<T>): Promise<T> {
     this._isGenerating.set(true);
-    this.setProgress(0);
+    this.setProgress(10);
 
     try {
       return await task();
@@ -58,17 +58,17 @@ export class QuizService {
     }
   }
 
-  async generateQuiz(file: File, questionCount = 10, questionTypes: QuizQuestionType[] = ['multiple-choice']): Promise<Quiz> {
+  async generateQuiz(file: File, questionCount = 10, questionTypes: QuizQuestionType[] = ['multiple-choice'], difficulty: QuizDifficulty = 'hard'): Promise<Quiz> {
     return this.withGeneration(async () => {
-      this.setProgress(5);
+      this.setProgress(15);
 
-      const extractedText = await this.extractText(file, progress => this.setProgress(5 + progress * 45));
+      const extractedText = await this.extractText(file, progress => this.setProgress(15 + progress * 35));
       if (!extractedText.trim()) {
         throw new Error('No text could be extracted from the file. Please check the file content.');
       }
 
       this.setProgress(55);
-      const quiz = await this.aiService.generateQuizWithRetry(extractedText, questionCount, questionTypes);
+      const quiz = await this.aiService.generateQuizWithRetry(extractedText, questionCount, questionTypes, difficulty);
 
       this.setProgress(80);
       quiz.title = file.name.replace(/\.[^/.]+$/, '');
@@ -82,9 +82,9 @@ export class QuizService {
 
   async generateReviewer(file: File, detailLevel: ReviewerDetailLevel = 'minimal'): Promise<ReviewerContent> {
     return this.withGeneration(async () => {
-      this.setProgress(5);
+      this.setProgress(15);
 
-      const extractedText = await this.extractText(file, progress => this.setProgress(5 + progress * 45));
+      const extractedText = await this.extractText(file, progress => this.setProgress(15 + progress * 35));
       if (!extractedText.trim()) {
         throw new Error('No text could be extracted from the file. Please check the file content.');
       }
@@ -102,16 +102,16 @@ export class QuizService {
     });
   }
 
-  async generateQuizFromMultipleFiles(files: File[], questionCount = 10, questionTypes: QuizQuestionType[] = ['multiple-choice']): Promise<Quiz> {
+  async generateQuizFromMultipleFiles(files: File[], questionCount = 10, questionTypes: QuizQuestionType[] = ['multiple-choice'], difficulty: QuizDifficulty = 'hard'): Promise<Quiz> {
     return this.withGeneration(async () => {
-      this.setProgress(5);
+      this.setProgress(15);
       const combinedText = await this.extractCombinedText(files);
       if (!combinedText.trim()) {
         throw new Error('No text could be extracted from the files.');
       }
 
       this.setProgress(55);
-      const quiz = await this.aiService.generateQuizWithTitle(combinedText, questionCount, questionTypes);
+      const quiz = await this.aiService.generateQuizWithTitle(combinedText, questionCount, questionTypes, difficulty);
 
       this.setProgress(80);
       quiz.sourceFile = {
@@ -128,7 +128,7 @@ export class QuizService {
 
   async generateReviewerFromMultipleFiles(files: File[], detailLevel: ReviewerDetailLevel = 'minimal'): Promise<ReviewerContent> {
     return this.withGeneration(async () => {
-      this.setProgress(5);
+      this.setProgress(15);
       const combinedText = await this.extractCombinedText(files);
       if (!combinedText.trim()) {
         throw new Error('No text could be extracted from the files.');
@@ -214,6 +214,11 @@ export class QuizService {
   }
 
   private async extractFromPDF(file: File, onProgress?: (progress: number) => void): Promise<string> {
+    const globalPromise = (window as any).Promise;
+    if (globalPromise && typeof globalPromise.try !== 'function') {
+      globalPromise.try = (callback: () => any) => Promise.resolve().then(callback);
+    }
+
     const pdfjsLib = await import('pdfjs-dist');
     pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('/assets/pdfjs/pdf.worker.min.mjs', document.baseURI).toString();
 

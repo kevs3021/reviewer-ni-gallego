@@ -1,4 +1,5 @@
 export type QuizQuestionType = 'multiple-choice' | 'true-false' | 'identification';
+export type QuizDifficulty = 'easy' | 'medium' | 'hard';
 
 export interface QuizQuestion {
   id: string;
@@ -22,7 +23,7 @@ export interface QuizSourceFile {
 }
 
 export interface QuizMetadata {
-  difficulty?: 'easy' | 'medium' | 'hard';
+  difficulty?: QuizDifficulty;
   subject?: string;
   estimatedTime?: number;
 }

@@ -1,5 +1,5 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { Quiz, QuizQuestionType, ReviewerContent } from '../models/quiz.model';
+import { Quiz, QuizDifficulty, QuizQuestionType, ReviewerContent } from '../models/quiz.model';
 import { environment } from '../../../environments/environment';
 
 export type ReviewerDetailLevel = 'minimal' | 'detailed';
@@ -15,24 +15,27 @@ export class AIService {
   private _error = signal<string | null>(null);
   readonly error = this._error.asReadonly();
 
-  async generateQuiz(text: string, questionCount: number, questionTypes: QuizQuestionType[] = DEFAULT_QUESTION_TYPES): Promise<Quiz> {
+  private readonly DEFAULT_QUIZ_DIFFICULTY: QuizDifficulty = 'hard';
+
+  async generateQuiz(text: string, questionCount: number, questionTypes: QuizQuestionType[] = DEFAULT_QUESTION_TYPES, difficulty: QuizDifficulty = this.DEFAULT_QUIZ_DIFFICULTY): Promise<Quiz> {
     return this.run('Failed to generate quiz', async () =>
       this.parseQuiz(
         await this.requestJson(
           'You are an educational quiz generator. Output ONLY valid JSON.',
-          this.buildQuizPrompt(text, questionCount, questionTypes, false)
+          this.buildQuizPrompt(text, questionCount, questionTypes, false, difficulty)
         ),
-        false
+        false,
+        difficulty
       )
     );
   }
 
-  async generateQuizWithRetry(text: string, questionCount: number, questionTypes: QuizQuestionType[] = DEFAULT_QUESTION_TYPES, maxRetries = 2): Promise<Quiz> {
+  async generateQuizWithRetry(text: string, questionCount: number, questionTypes: QuizQuestionType[] = DEFAULT_QUESTION_TYPES, difficulty: QuizDifficulty = this.DEFAULT_QUIZ_DIFFICULTY, maxRetries = 2): Promise<Quiz> {
     let lastError: Error | null = null;
 
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       try {
-        return await this.generateQuiz(text, questionCount, questionTypes);
+        return await this.generateQuiz(text, questionCount, questionTypes, difficulty);
       } catch (error: any) {
         lastError = error;
         if (attempt < maxRetries) {
@@ -56,14 +59,15 @@ export class AIService {
     );
   }
 
-  async generateQuizWithTitle(text: string, questionCount: number, questionTypes: QuizQuestionType[] = DEFAULT_QUESTION_TYPES): Promise<Quiz> {
+  async generateQuizWithTitle(text: string, questionCount: number, questionTypes: QuizQuestionType[] = DEFAULT_QUESTION_TYPES, difficulty: QuizDifficulty = this.DEFAULT_QUIZ_DIFFICULTY): Promise<Quiz> {
     return this.run('Failed to generate quiz', async () =>
       this.parseQuiz(
         await this.requestJson(
           'You are an educational quiz generator. Output ONLY valid JSON.',
-          this.buildQuizPrompt(text, questionCount, questionTypes, true)
+          this.buildQuizPrompt(text, questionCount, questionTypes, true, difficulty)
         ),
-        true
+        true,
+        difficulty
       )
     );
   }
@@ -118,7 +122,11 @@ export class AIService {
       throw new Error(`AI API error: ${response.status} - ${await response.text()}`);
     }
 
-    const content = (await response.json())?.choices?.[0]?.message?.content;
+    const responseJson = await response.json();
+    const content = responseJson?.choices?.[0]?.message?.content
+      || responseJson?.choices?.[0]?.content
+      || responseJson?.choices?.[0]?.text;
+
     if (!content) {
       throw new Error('Empty response from AI');
     }
@@ -140,12 +148,26 @@ export class AIService {
   }
 
   private cleanJson(content: string): string {
-    return content.replace(/```json\n?/g, '').replace(/```\n?$/g, '').trim();
+    let cleaned = content.replace(/```json\n?/gi, '').replace(/```/g, '').trim();
+
+    const firstCurly = cleaned.indexOf('{');
+    const lastCurly = cleaned.lastIndexOf('}');
+    const firstBracket = cleaned.indexOf('[');
+    const lastBracket = cleaned.lastIndexOf(']');
+
+    if (firstCurly !== -1 && lastCurly !== -1 && lastCurly > firstCurly) {
+      cleaned = cleaned.slice(firstCurly, lastCurly + 1);
+    } else if (firstBracket !== -1 && lastBracket !== -1 && lastBracket > firstBracket) {
+      cleaned = cleaned.slice(firstBracket, lastBracket + 1);
+    }
+
+    return cleaned.trim();
   }
 
-  private buildQuizPrompt(text: string, questionCount: number, questionTypes: QuizQuestionType[], withTitle: boolean): string {
+  private buildQuizPrompt(text: string, questionCount: number, questionTypes: QuizQuestionType[], withTitle: boolean, difficulty: QuizDifficulty): string {
     const allowedTypes = this.normalizeQuestionTypes(questionTypes);
-    const typeGuidance = this.buildQuestionTypeGuidance(allowedTypes);
+    const typeGuidance = this.buildQuestionTypeGuidance(allowedTypes, difficulty);
+    const difficultyGuidance = this.getDifficultyGuidance(difficulty);
     const titleInstructions = withTitle ? '- First determine a suitable title for this quiz based on the content (max 50 characters)\n' : '';
     const titleBlock = withTitle ? '  "title": "Quiz title based on content",\n' : '';
 
@@ -154,8 +176,8 @@ export class AIService {
 Requirements:
 ${titleInstructions}- Use only these question types: ${allowedTypes.join(', ')}
 - Mix the question types in a random order
+- ${difficultyGuidance}
 - ${typeGuidance}
-- Questions should test understanding, not just recall
 - Include a brief explanation for the correct answer
 - Output ONLY valid JSON in the specified format
 - ${withTitle ? 'If a question is multiple-choice, use exactly 4 options (A, B, C, D)' : 'Questions should follow the required question format for each type'}
@@ -234,7 +256,7 @@ ${withTitle ? '  "title": "Reviewer title based on content",\n' : ''}  "introduc
 }`;
   }
 
-  private parseQuiz(data: any, withTitle: boolean): Quiz {
+  private parseQuiz(data: any, withTitle: boolean, difficulty: QuizDifficulty = this.DEFAULT_QUIZ_DIFFICULTY): Quiz {
     if (!Array.isArray(data.questions) || (withTitle && !data.title)) {
       throw new Error(`Invalid response format: missing ${withTitle ? 'title or ' : ''}questions`);
     }
@@ -254,7 +276,7 @@ ${withTitle ? '  "title": "Reviewer title based on content",\n' : ''}  "introduc
       questionCount: questions.length,
       questions,
       metadata: {
-        difficulty: 'medium',
+        difficulty,
         subject: 'General',
         estimatedTime: Math.ceil(questions.length * 0.5)
       }
@@ -310,8 +332,8 @@ ${withTitle ? '  "title": "Reviewer title based on content",\n' : ''}  "introduc
       if (question.type === 'multiple-choice' && options.length !== 4) {
         throw new Error('Multiple-choice questions must have exactly 4 options');
       }
-      if (question.type === 'true-false' && options.length !== 2) {
-        throw new Error('True-false questions must have exactly 2 options');
+      if (question.type === 'true-false' && options.length !== 2 && options.length !== 4) {
+        throw new Error('True-false questions must have either 2 or 4 options');
       }
       if (question.type === 'identification' && options.length > 0) {
         throw new Error('Identification questions must not include options');
@@ -332,12 +354,26 @@ ${withTitle ? '  "title": "Reviewer title based on content",\n' : ''}  "introduc
     };
   }
 
-  private buildQuestionTypeGuidance(questionTypes: QuizQuestionType[]): string {
+  private buildQuestionTypeGuidance(questionTypes: QuizQuestionType[], difficulty: QuizDifficulty): string {
     return questionTypes.map(type => {
-      if (type === 'multiple-choice') return 'multiple-choice: exactly 4 options and 1 correct answer';
-      if (type === 'true-false') return 'true-false: exactly 2 options, True and False';
+      if (type === 'multiple-choice') {
+        return 'multiple-choice: exactly 4 options and 1 correct answer';
+      }
+      if (type === 'true-false') {
+        return difficulty === 'hard'
+          ? 'true-false: present two statements and use exactly 4 answer options: A is correct and B is wrong, B is correct and A is wrong, Neither are correct, Both are correct'
+          : 'true-false: exactly 2 options, True and False';
+      }
       return 'identification: no options, exact short answer';
     }).join('; ');
+  }
+
+  private getDifficultyGuidance(difficulty: QuizDifficulty): string {
+    if (difficulty === 'easy') {
+      return 'Easy mode: use simple questions with near-verbatim or lightly paraphrased wording from the source content. Avoid trick phrasing and keep the answer directly supported by the text.';
+    }
+
+    return 'Hard mode: use more paraphrased or conceptually challenging questions that may require deeper understanding or inference from the source content.';
   }
 
   private normalizeQuestionTypes(questionTypes: QuizQuestionType[]): QuizQuestionType[] {

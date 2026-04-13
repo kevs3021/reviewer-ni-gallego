@@ -22,11 +22,12 @@ export class UploadComponent implements OnInit {
   
   isDragOver = signal(false);
   isLoading = signal(false);
-  uploadProgress = signal(0);
+  uploadProgress = this.quizService.uploadProgress;
   error = signal<string | null>(null);
   questionCount = signal(10);
   reviewerDetail = signal<ReviewerDetailLevel>('minimal');
   mode = signal<'quiz' | 'reviewer'>('quiz');
+  quizDifficulty = signal<'easy' | 'hard'>('hard');
   questionTypes = signal<QuizQuestionType[]>(['multiple-choice']);
   readonly questionTypeOptions: Array<{ value: QuizQuestionType; label: string; description: string }> = [
     { value: 'multiple-choice', label: 'Multiple choice', description: 'Classic options with one correct answer' },
@@ -76,7 +77,7 @@ export class UploadComponent implements OnInit {
   addFiles(newFiles: File[]) {
     const validTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
     const validExtensions = ['.pdf', '.pptx', '.docx'];
-    const maxSize = 10 * 1024 * 1024;
+    const maxSize = 100 * 1024 * 1024;
     
     for (const file of newFiles) {
       const isValidType = validTypes.includes(file.type) || validExtensions.some(ext => file.name.toLowerCase().endsWith(ext));
@@ -87,7 +88,7 @@ export class UploadComponent implements OnInit {
       } else if (!isValidType) {
         this.error.set(`Unsupported file: ${file.name}. Use PDF, DOCX, or PPTX.`);
       } else if (!isValidSize) {
-        this.error.set(`File too large: ${file.name}. Max 10MB.`);
+        this.error.set(`File too large: ${file.name}. Max 100MB.`);
       }
     }
   }
@@ -129,6 +130,10 @@ export class UploadComponent implements OnInit {
     this.reviewerDetail.set(detail);
   }
 
+  setQuizDifficulty(level: 'easy' | 'hard') {
+    this.quizDifficulty.set(level);
+  }
+
   processFiles() {
     if (this.files().length === 0) return;
     this.processFile();
@@ -140,7 +145,7 @@ export class UploadComponent implements OnInit {
     
     try {
       if (this.mode() === 'quiz') {
-        await this.quizService.generateQuizFromMultipleFiles(this.files(), this.questionCount(), this.questionTypes());
+        await this.quizService.generateQuizFromMultipleFiles(this.files(), this.questionCount(), this.questionTypes(), this.quizDifficulty());
         this.router.navigate(['/app/dashboard']);
       } else {
         await this.quizService.generateReviewerFromMultipleFiles(this.files(), this.reviewerDetail());
